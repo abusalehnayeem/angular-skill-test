@@ -32,18 +32,28 @@ Order: existing design system, shared components and tokens, Bootstrap utilities
 - Sass: Bootstrap 5.3 uses `@import`. Keep it. `@import` deprecation warnings are expected and do not block the build. Do not migrate to `@use` or silence them unless asked.
 - Import order: functions, then your overrides, then Bootstrap.
 
-```scss
+````scss
 @import "bootstrap/scss/functions";
 $primary: #0b5fff;               // from the project's tokens
 $grid-breakpoints: (...);        // only if a layout needs it; keep $container-max-widths keys in sync
 @import "bootstrap/scss/bootstrap";
-```
+````
 
 ## 5. Layout (full-width)
 - Shell: `container-fluid` with Grid/Flex. No global max-width, no centered fixed-width container, no empty side space.
-- Content grids: `repeat(auto-fit, minmax(min(100%, 18rem), 1fr))`. No fixed column counts, so big screens get more columns.
+- Open-ended content (card lists, forms): `repeat(auto-fit, minmax(min(100%, 18rem), 1fr))`.
+- Fixed sets of 3-6 items (KPI cards): do not use auto-fit. Use container-query steps with counts that divide the item count (4 cards: 1, 2, 4), so there is no orphan row.
+
+````scss
+.kpi-wrap { container-type: inline-size; }
+.kpi-grid { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+@container (min-width: 30rem) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+@container (min-width: 64rem) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+````
+
 - Local limits only for readability (paragraphs `70ch`).
-- Use `min-width: 0` on flex/grid children. Wrap long text. No fixed heights on scrollable content.
+- Use `min-width: 0` on flex/grid children. No fixed heights on scrollable content.
+- Wrap long text in paragraphs and cards. In tables never break words mid-word: use `text-nowrap` on IDs, dates, and numbers, and let `.table-responsive` scroll.
 - No page-level horizontal scroll. Never hide it with `overflow-x: hidden`.
 - Mobile-first. Use container queries for component behavior.
 
@@ -78,6 +88,7 @@ $grid-breakpoints: (...);        // only if a layout needs it; keep $container-m
 
 ## 10. Verify
 - Build and run existing tests. Review the diff for logic changes and unneeded edits.
+- Before browser checks, confirm `location.origin` matches your own server's URL. Test every width listed, or name the ones you skipped.
 - Check overflow at 320, 375, 768, 1024, 1440, 1920, 2560, 3840px. Check portrait and landscape for tablets. Check light and dark themes, tab order, and 200% zoom.
 - No browser available: write "not visually verified". Never claim a test you did not run.
 
