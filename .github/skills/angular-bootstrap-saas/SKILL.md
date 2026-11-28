@@ -32,24 +32,24 @@ Order: existing design system, shared components and tokens, Bootstrap utilities
 - Sass: Bootstrap 5.3 uses `@import`. Keep it. `@import` deprecation warnings are expected and do not block the build. Do not migrate to `@use` or silence them unless asked.
 - Import order: functions, then your overrides, then Bootstrap.
 
-````scss
+```scss
 @import "bootstrap/scss/functions";
 $primary: #0b5fff;               // from the project's tokens
 $grid-breakpoints: (...);        // only if a layout needs it; keep $container-max-widths keys in sync
 @import "bootstrap/scss/bootstrap";
-````
+```
 
 ## 5. Layout (full-width)
 - Shell: `container-fluid` with Grid/Flex. No global max-width, no centered fixed-width container, no empty side space.
 - Open-ended content (card lists, forms): `repeat(auto-fit, minmax(min(100%, 18rem), 1fr))`.
 - Fixed sets of 3-6 items (KPI cards): do not use auto-fit. Use container-query steps with counts that divide the item count (4 cards: 1, 2, 4), so there is no orphan row.
 
-````scss
+```scss
 .kpi-wrap { container-type: inline-size; }
 .kpi-grid { display: grid; gap: 1rem; grid-template-columns: 1fr; }
 @container (min-width: 30rem) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
 @container (min-width: 64rem) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
-````
+```
 
 - Local limits only for readability (paragraphs `70ch`).
 - Use `min-width: 0` on flex/grid children. No fixed heights on scrollable content.
@@ -76,12 +76,15 @@ $grid-breakpoints: (...);        // only if a layout needs it; keep $container-m
 - Dialogs: keyboard access, focus trap, focus return.
 - Keep existing confirmations on destructive actions. Add no fake controls or meaningless charts.
 - Tables: keep real tables for operational and financial data, with `.table-responsive` and key and action columns reachable. Cards only for simple lists. Paginate or virtualize by measured performance.
-- Pixel perfect: match supplied Figma/screenshots. With no reference, build consistently on a 4px scale and say it is not reference-matched.
+- Pixel perfect: match supplied Figma/screenshots. With no reference, build consistently on a 4px scale.
 - Follow the existing visual style. Avoid decoration that doesn't serve hierarchy or usability.
 
 ## 9. Accessibility: WCAG 2.2 AA
-- Semantic HTML, ARIA only when needed, keyboard access, visible focus that is never fully hidden.
+- Semantic HTML, ARIA only when needed, keyboard access.
+- Visible focus that is never fully hidden. Bootstrap's default focus ring is 25% opacity and weak. Add:
+  `:focus-visible { outline: 0.1875rem solid var(--bs-primary); outline-offset: 2px; }`
 - Contrast 4.5:1 normal text, 3:1 large text and UI components. Never use color alone for meaning.
+- Colored text uses `text-{color}-emphasis` (e.g. `text-success-emphasis`), which adapts to light and dark. Plain `text-success` and `text-danger` fall below 4.5:1 on dark backgrounds.
 - Targets at least 24px (aim 44px on touch). Reflow at 320px. 200% text resize. Reduced-motion support.
 - Dynamic status messages are announced. Provide a non-drag alternative.
 - Never claim AA compliance. Say which checks you did not run.
@@ -90,6 +93,7 @@ $grid-breakpoints: (...);        // only if a layout needs it; keep $container-m
 - Build and run existing tests. Review the diff for logic changes and unneeded edits.
 - Before browser checks, confirm `location.origin` matches your own server's URL. Test every width listed, or name the ones you skipped.
 - Check overflow at 320, 375, 768, 1024, 1440, 1920, 2560, 3840px. Check portrait and landscape for tablets. Check light and dark themes, tab order, and 200% zoom.
+- If no Figma or screenshot reference was supplied, say so in your reply.
 - No browser available: write "not visually verified". Never claim a test you did not run.
 
 ## Priority
